@@ -1,6 +1,6 @@
 'use client';
 
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, Check, Plus, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -48,6 +48,13 @@ export default function OnboardingPage() {
   );
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<Business | null>(null);
+  // With real Twilio the owner brings their own number; in mock mode one is assigned.
+  const ready = useQuery({
+    queryKey: ['ready'],
+    queryFn: () => api<{ providers: { telephony: string } }>('/ready'),
+  });
+  const twilio = ready.data?.providers.telephony === 'twilio';
+  const [twilioNumber, setTwilioNumber] = useState('');
 
   useEffect(() => {
     setBiz((b) => ({
@@ -84,7 +91,11 @@ export default function OnboardingPage() {
       const res = await api<{ business: Business }>('/onboarding', {
         method: 'POST',
         body: {
-          business: { ...biz, greetingTemplate: greeting },
+          business: {
+            ...biz,
+            greetingTemplate: greeting,
+            ...(twilio ? { phoneNumber: twilioNumber } : {}),
+          },
           hours: fromRows(hours).map((h) => ({ weekday: h.weekday, open: h.start, close: h.end })),
           staff: staff.map((s) => ({ name: s.name.trim(), hours: fromRows(s.rows) })),
           services: services.map((s) => ({
@@ -199,6 +210,23 @@ export default function OnboardingPage() {
                   <option value="PROFESSIONAL">Professional</option>
                 </NativeSelect>
               </Field>
+              {twilio && (
+                <Field
+                  label="Your Twilio phone number"
+                  htmlFor="o-twilio"
+                  className="sm:col-span-2"
+                  hint="The number customers call; its webhooks must point at this app (README)."
+                >
+                  <Input
+                    id="o-twilio"
+                    type="tel"
+                    required
+                    value={twilioNumber}
+                    onChange={(e) => setTwilioNumber(e.target.value)}
+                    placeholder="+1 415 555 0123"
+                  />
+                </Field>
+              )}
               <Field label="Address" htmlFor="o-address" className="sm:col-span-2">
                 <Input
                   id="o-address"
