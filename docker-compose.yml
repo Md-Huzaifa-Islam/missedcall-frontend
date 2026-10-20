@@ -1,0 +1,21 @@
+name: missedcall-frontend
+
+# Start the backend repo's compose first: it creates the `missedcall-net` network and
+# exposes the API as `api`. The browser only talks to this app; the app proxies to the API.
+services:
+  web:
+    build: .
+    image: missedcall-web:local
+    restart: unless-stopped
+    # `.env` is for `pnpm dev`; in Docker the API is always the `api` service on the network.
+    environment:
+      API_INTERNAL_URL: ${WEB_API_INTERNAL_URL:-http://api:4040}
+      AUTH_SECRET: ${AUTH_SECRET:-dev-only-insecure-auth-secret-change-me-0123456789}
+      AUTH_URL: ${AUTH_URL:-http://localhost:3040}
+    ports: ['${WEB_PORT:-3040}:3040']
+    networks: [missedcall]
+
+networks:
+  missedcall:
+    name: missedcall-net
+    external: true
