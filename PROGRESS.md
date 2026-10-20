@@ -13,3 +13,6 @@
 - Done: 15 unit tests (formatting, timezone labels, ROI, calendar layout, onboarding validation, simulator helpers); 6 Playwright flows (simulator booking → calendar → dashboard KPI +1; takeover/hand-back; no invented price; landing/ROI/auth redirect; onboarding; onboarding validation); Dockerfile (standalone, runtime config), compose on `missedcall-net`, CI (lint, typecheck, unit, build, Docker build, e2e against the real backend when repo access allows).
 - Visual review with real screenshots found and fixed: page jumping on auto-scroll, wrapping KPI labels, overflowing status badges, completed bookings missing from the calendar (backend filter), off-brand email button, empty hero.
 - Verified: lint, typecheck, 15 unit tests, production build, 6/6 Playwright flows against the Docker image (run twice, stable).
+
+## Final verification (2026-10-21)
+- Clean-room run from fresh GitHub clones of both repos: backend compose + seed + `pnpm smoke`, web image built, Playwright 6/6 passed against the fresh stack.
