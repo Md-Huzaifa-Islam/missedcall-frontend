@@ -1,0 +1,19 @@
+# Production override (VPS):
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --wait
+# No host port: Caddy (on the external `proxy` network) reaches the app as missedcall-web:3040.
+# AUTH_SECRET and AUTH_URL come from this folder's `.env` on the VPS (never in git); compose
+# refuses to start without them instead of using the dev defaults.
+services:
+  web:
+    ports: !reset []
+    environment:
+      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
+      AUTH_URL: ${AUTH_URL:?set AUTH_URL in .env}
+    networks:
+      missedcall: {}
+      proxy:
+        aliases: [missedcall-web]
+
+networks:
+  proxy:
+    external: true

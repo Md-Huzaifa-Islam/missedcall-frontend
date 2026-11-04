@@ -35,11 +35,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         mode: { type: 'text' },
         name: { type: 'text' },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         const register = credentials.mode === 'register';
+        // Pass the client IP on, so the backend's per-IP login limit counts each visitor
+        // separately instead of putting everyone behind this server in one bucket.
+        const headers: Record<string, string> = { 'content-type': 'application/json' };
+        const forwardedFor = request?.headers.get('x-forwarded-for');
+        if (forwardedFor) headers['x-forwarded-for'] = forwardedFor;
         const res = await fetch(`${API_INTERNAL_URL}/api/auth/${register ? 'register' : 'login'}`, {
           method: 'POST',
-          headers: { 'content-type': 'application/json' },
+          headers,
           body: JSON.stringify({
             email: credentials.email,
             password: credentials.password,
