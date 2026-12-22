@@ -14,25 +14,27 @@ the architecture, sequence diagram, guardrails and real-Twilio setup.
 
 ## What's in it
 
-| Page                     | What it does                                                                                                                                                                                                  |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                      | Landing page with a missed-call ROI calculator                                                                                                                                                                |
-| `/simulator`             | **Try it without an account.** Pick a business, "Call & miss", then text as the customer. The side panel shows the agent's detected intent, collected details and every tool call with arguments and results. |
-| `/dashboard`             | Missed calls, conversations, response rate, bookings recovered, recovered revenue, first-response time (7/30 days, vs the previous period)                                                                    |
-| `/conversations`         | Live inbox; open a thread to **take over** (pauses the AI), reply as staff, and **hand back**                                                                                                                 |
-| `/calendar`              | Week and day views per staff member; booking details; manual booking from real open times                                                                                                                     |
-| `/callbacks`, `/reports` | Callback list; outcome reports and the 7 PM daily summaries                                                                                                                                                   |
-| `/settings/*`            | Business, greeting, opening hours, services, staff hours, FAQ, integrations (Twilio webhooks, Google Calendar)                                                                                                |
-| `/onboarding`            | Five-step setup wizard for a new business; assigns a phone number                                                                                                                                             |
-| `/dev/inbox`             | Emails the mock provider "sent" (booking alerts, hand-offs, daily summaries)                                                                                                                                  |
+| Page                     | What it does                                                                                                                                                                                                                                                                                         |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                      | Landing page with a missed-call ROI calculator                                                                                                                                                                                                                                                       |
+| `/simulator`             | **Try it without an account.** Pick a business, "Call & miss", then text as the customer. Or switch to **Voice call** and talk to the AI receptionist (browser speech, or type). The side panel shows the agent's detected intent, collected details and every tool call with arguments and results. |
+| `/dashboard`             | Missed calls, conversations, response rate, bookings recovered, recovered revenue, first-response time (7/30 days, vs the previous period)                                                                                                                                                           |
+| `/conversations`         | Live inbox (SMS and **Call** conversations, with call summary and recording); open a thread to **take over** (pauses the AI), reply as staff, and **hand back**                                                                                                                                      |
+| `/calendar`              | Week and day views per staff member; booking details; manual booking from real open times                                                                                                                                                                                                            |
+| `/callbacks`, `/reports` | Callback list; outcome reports and the 7 PM daily summaries                                                                                                                                                                                                                                          |
+| `/settings/*`            | Business, greeting, opening hours, services, staff hours, FAQ, integrations (Twilio webhooks, Vapi voice agent, Google Calendar)                                                                                                                                                                     |
+| `/onboarding`            | Five-step setup wizard for a new business; assigns a phone number                                                                                                                                                                                                                                    |
+| `/dev/inbox`             | Emails the mock provider "sent" (booking alerts, hand-offs, daily summaries)                                                                                                                                                                                                                         |
 
-| Dashboard                                    | Conversation with takeover                         |
-| -------------------------------------------- | -------------------------------------------------- |
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Conversation](docs/screenshots/conversation.png) |
-| **Calendar**                                 | **Reports**                                        |
-| ![Calendar](docs/screenshots/calendar.png)   | ![Reports](docs/screenshots/reports.png)           |
-| **Daily summary in the dev inbox**           | **Landing page**                                   |
-| ![Dev inbox](docs/screenshots/dev-inbox.png) | ![Landing](docs/screenshots/landing.png)           |
+| Dashboard                                           | Conversation with takeover                             |
+| --------------------------------------------------- | ------------------------------------------------------ |
+| ![Dashboard](docs/screenshots/dashboard.png)        | ![Conversation](docs/screenshots/conversation.png)     |
+| **Calendar**                                        | **Reports**                                            |
+| ![Calendar](docs/screenshots/calendar.png)          | ![Reports](docs/screenshots/reports.png)               |
+| **Voice call in the simulator**                     | **The call in the owner inbox**                        |
+| ![Voice call](docs/screenshots/voice-simulator.png) | ![Call in the inbox](docs/screenshots/voice-inbox.png) |
+| **Daily summary in the dev inbox**                  | **Landing page**                                       |
+| ![Dev inbox](docs/screenshots/dev-inbox.png)        | ![Landing](docs/screenshots/landing.png)               |
 
 ## Run it (Docker, zero API keys)
 

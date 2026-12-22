@@ -5,7 +5,12 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 
-import { IntentBadge, ModeBadge, StatusBadge } from '@/components/conversations/badges';
+import {
+  ChannelBadge,
+  IntentBadge,
+  ModeBadge,
+  StatusBadge,
+} from '@/components/conversations/badges';
 import { PageHeader } from '@/components/shell/app-shell';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -130,6 +135,7 @@ function Inbox_() {
                 <div className="truncate text-sm text-muted-foreground">{c.preview}</div>
               </div>
               <div className="hidden shrink-0 items-center gap-1.5 md:flex">
+                <ChannelBadge channel={c.channel} />
                 <IntentBadge intent={c.intent} />
                 <ModeBadge mode={c.mode} />
               </div>

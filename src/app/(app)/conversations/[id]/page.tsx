@@ -1,12 +1,28 @@
 'use client';
 
-import { ArrowLeft, Bot, CalendarCheck, Hand, PhoneMissed, Send, UserRound, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  Bot,
+  CalendarCheck,
+  Hand,
+  Phone,
+  PhoneMissed,
+  Send,
+  UserRound,
+  X,
+} from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { use, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { AgentSteps } from '@/components/conversations/agent-steps';
-import { IntentBadge, ModeBadge, StatusBadge } from '@/components/conversations/badges';
+import {
+  ChannelBadge,
+  IntentBadge,
+  ModeBadge,
+  StatusBadge,
+} from '@/components/conversations/badges';
 import { StatePanel } from '@/components/conversations/state-panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -30,6 +46,7 @@ export default function ConversationPage({ params }: { params: Promise<{ id: str
   const convo = useConversation(id);
   const business = useBusiness();
   const action = useConversationAction(id);
+  const router = useRouter();
   const [reply, setReply] = useState('');
   const bottom = useRef<HTMLDivElement>(null);
   const tz = business.data?.timezone ?? 'UTC';
@@ -53,12 +70,17 @@ export default function ConversationPage({ params }: { params: Promise<{ id: str
   if (!convo.data) return <Skeleton className="m-6 h-96" />;
   const { conversation: c, customer, messages, steps, bookings, calls } = convo.data;
   const human = c.mode === 'HUMAN';
+  const voice = c.channel === 'VOICE';
+  const webCaller = !customer.phone.startsWith('+');
 
   const run = (input: Parameters<typeof action.mutate>[0], ok: string) =>
     action.mutate(input, {
-      onSuccess: () => {
+      onSuccess: (res) => {
         toast.success(ok);
         if (input.action === 'reply') setReply('');
+        // A reply to a call transcript is texted from the caller's SMS conversation.
+        const next = (res as { conversationId?: string } | undefined)?.conversationId;
+        if (next && next !== id) router.push(`/conversations/${next}`);
       },
       onError: (e) => toast.error(errorMessage(e)),
     });
@@ -80,6 +102,7 @@ export default function ConversationPage({ params }: { params: Promise<{ id: str
             </div>
           </div>
           <div className="flex items-center gap-1.5">
+            <ChannelBadge channel={c.channel} />
             <StatusBadge status={c.status} />
             <ModeBadge mode={c.mode} />
             <IntentBadge intent={c.intent} />
@@ -123,16 +146,49 @@ export default function ConversationPage({ params }: { params: Promise<{ id: str
           </div>
         )}
         <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
-          {calls.map((call) => (
-            <div key={call.id} className="flex justify-center">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">
-                <PhoneMissed className="size-3" aria-hidden /> Missed call ({call.status}) ·{' '}
-                {dateTimeLabel(call.createdAt, tz)}
-                {call.firstResponseMs !== null &&
-                  ` · texted back in ${duration(call.firstResponseMs)}`}
-              </span>
-            </div>
-          ))}
+          {calls.map((call) =>
+            call.kind === 'VOICE_AGENT' ? (
+              <div
+                key={call.id}
+                className="mx-auto max-w-lg rounded-xl border bg-card px-4 py-3 text-sm"
+                data-testid="voice-call-card"
+              >
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <Phone className="size-4 text-primary" aria-hidden />
+                  <span className="font-medium">Answered by the AI receptionist</span>
+                  <span className="text-xs text-muted-foreground">
+                    {dateTimeLabel(call.createdAt, tz)}
+                    {call.durationSec != null &&
+                      ` · ${Math.floor(call.durationSec / 60)}:${String(call.durationSec % 60).padStart(2, '0')}`}
+                    {call.endedAt ? '' : ' · in progress'}
+                  </span>
+                </div>
+                {call.summary && <p className="mt-1.5 text-muted-foreground">{call.summary}</p>}
+                <div className="mt-1.5 flex flex-wrap gap-3 text-xs text-muted-foreground">
+                  {call.endedReason && <span>Ended: {call.endedReason.replaceAll('-', ' ')}</span>}
+                  {call.recordingUrl && (
+                    <a
+                      href={call.recordingUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-primary underline"
+                    >
+                      Recording
+                    </a>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div key={call.id} className="flex justify-center">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">
+                  <PhoneMissed className="size-3" aria-hidden /> Missed call ({call.status}) ·{' '}
+                  {dateTimeLabel(call.createdAt, tz)}
+                  {call.firstResponseMs !== null &&
+                    ` · texted back in ${duration(call.firstResponseMs)}`}
+                </span>
+              </div>
+            ),
+          )}
           {messages.map((m) => {
             const out = m.direction === 'OUT';
             return (
@@ -180,10 +236,18 @@ export default function ConversationPage({ params }: { params: Promise<{ id: str
             if (reply.trim()) run({ action: 'reply', body: reply.trim() }, 'Sent');
           }}
         >
-          {!human && (
+          {voice ? (
             <p className="mb-2 text-xs text-muted-foreground">
-              Sending a message takes over the conversation and pauses the assistant.
+              {webCaller
+                ? 'This was a web call, so there is no number to text.'
+                : 'This is a call transcript. A reply is texted to the caller and continues in their SMS conversation.'}
             </p>
+          ) : (
+            !human && (
+              <p className="mb-2 text-xs text-muted-foreground">
+                Sending a message takes over the conversation and pauses the assistant.
+              </p>
+            )
           )}
           <div className="flex gap-2">
             <Textarea
@@ -192,7 +256,7 @@ export default function ConversationPage({ params }: { params: Promise<{ id: str
               placeholder={
                 customer.optedOut ? 'This customer opted out of texts' : 'Reply as staff…'
               }
-              disabled={customer.optedOut}
+              disabled={customer.optedOut || (voice && webCaller)}
               className="min-h-10 resize-none"
               rows={2}
               aria-label="Reply"
