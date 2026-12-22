@@ -15,4 +15,12 @@
 - Verified: lint, typecheck, 15 unit tests, production build, 6/6 Playwright flows against the Docker image (run twice, stable).
 
 ## Final verification (2026-10-21)
+
 - Clean-room run from fresh GitHub clones of both repos: backend compose + seed + `pnpm smoke`, web image built, Playwright 6/6 passed against the fresh stack.
+
+## Voice agent (2026-12-22, branch `feat/voice-agent`)
+
+- Simulator **Voice call** mode (`src/components/simulator/voice-call.tsx`): Web Speech recognition and synthesis where the browser has them, typing always; drives the backend's `/simulator/voice/*` routes. Inbox: channel badge, call card (duration, end reason, summary, recording link); a staff reply on a call is texted from the caller's SMS conversation. Settings → Integrations: Vapi card with the URLs and assistant JSON.
+- CI e2e now uses the backend branch with the same name when it exists (so a cross-repo feature is tested together).
+- Fixed a race in the calendar e2e test (checked the week before it rendered).
+- Verified: lint, typecheck, 19 unit tests, production build, Playwright 7/7 (new `e2e/voice.spec.ts`) against a local seeded stack.

@@ -55,6 +55,13 @@ jobs:
           repository: Md-Huzaifa-Islam/missedcall-backend
           path: .backend
           token: ${{ secrets.BACKEND_REPO_TOKEN || github.token }}
+      - name: Use the backend branch with the same name, if there is one
+        working-directory: .backend
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          if git fetch --depth 1 origin "$BRANCH" 2>/dev/null; then git checkout -q FETCH_HEAD; echo "backend: $BRANCH"
+          else echo "backend: main (no branch named $BRANCH)"; fi
       - name: Start backend and seed demo data
         working-directory: .backend
         run: |

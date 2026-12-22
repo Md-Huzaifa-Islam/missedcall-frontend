@@ -82,10 +82,26 @@ export interface Dashboard {
   bookingsToday: number;
 }
 
+export type Channel = 'SMS' | 'VOICE';
+
+export interface CallRow {
+  id: string;
+  kind?: 'MISSED' | 'VOICE_AGENT';
+  status: string;
+  createdAt: string;
+  firstResponseMs: number | null;
+  endedAt?: string | null;
+  endedReason?: string | null;
+  durationSec?: number | null;
+  recordingUrl?: string | null;
+  summary?: string | null;
+}
+
 export interface ConversationRow {
   id: string;
   status: ConversationStatus;
   mode: Mode;
+  channel?: Channel;
   intent: Intent | null;
   lastMessageAt: string;
   createdAt: string;
@@ -134,6 +150,7 @@ export interface ConversationDetail {
     mode: Mode;
     intent: Intent | null;
     agentTurns: number;
+    channel?: Channel;
     needsHumanReason: string | null;
     state: AgentState;
     createdAt: string;
@@ -141,7 +158,7 @@ export interface ConversationDetail {
   customer: { id: string; name: string | null; phone: string; optedOut: boolean };
   messages: Message[];
   steps: AgentStep[];
-  calls: { id: string; status: string; createdAt: string; firstResponseMs: number | null }[];
+  calls: CallRow[];
   bookings: {
     id: string;
     status: string;
