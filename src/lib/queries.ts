@@ -173,6 +173,15 @@ export const useIntegrations = () =>
         };
         llm: { provider: string; model: string };
         email: { provider: string };
+        voice?: {
+          provider: 'vapi';
+          enabled: boolean;
+          signedEvents: boolean;
+          assistant: {
+            model: { url: string };
+            server: { url: string };
+          } & Record<string, unknown>;
+        };
         calendar: {
           provider: string;
           googleAvailable: boolean;

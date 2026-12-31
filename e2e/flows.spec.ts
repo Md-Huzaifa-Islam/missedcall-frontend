@@ -37,6 +37,8 @@ test('simulator booking appears in the calendar and the dashboard KPIs update', 
     page.waitForResponse((r) => r.url().includes('/api/backend/bookings?') && r.ok());
   await Promise.all([loaded(), page.goto('/calendar')]);
   const booking = page.getByTestId('calendar-booking').filter({ hasText: name });
+  // The week renders just after its data arrives: give it a moment before trying next week.
+  await booking.waitFor({ timeout: 3_000 }).catch(() => undefined);
   if (!(await booking.count()))
     await Promise.all([loaded(), page.getByRole('button', { name: 'Next' }).click()]);
   await expect(booking).toBeVisible();

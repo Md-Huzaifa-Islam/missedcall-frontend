@@ -1,7 +1,15 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { CalendarDays, Check, Copy, Mail, MessageSquareText, Phone } from 'lucide-react';
+import {
+  AudioLines,
+  CalendarDays,
+  Check,
+  Copy,
+  Mail,
+  MessageSquareText,
+  Phone,
+} from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -40,6 +48,50 @@ function CopyLine({ label, value }: { label: string; value: string }) {
 const Mode = ({ on, label }: { on: boolean; label: string }) => (
   <Badge variant={on ? 'success' : 'secondary'}>{label}</Badge>
 );
+
+type Voice = NonNullable<NonNullable<ReturnType<typeof useIntegrations>['data']>['voice']>;
+
+function VoiceAgentCard({ voice }: { voice: Voice }) {
+  const [copied, setCopied] = useState(false);
+  const json = JSON.stringify(voice.assistant, null, 2);
+  return (
+    <Card data-testid="voice-agent-card">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <AudioLines className="size-4" aria-hidden /> Voice agent{' '}
+          <Mode on={voice.enabled} label={voice.enabled ? 'Vapi' : 'Off'} />
+        </CardTitle>
+        <CardDescription>
+          Answers calls live with the same booking agent and guardrails as SMS. Vapi runs the phone
+          line and voice, and calls this backend as its custom LLM.{' '}
+          {voice.enabled
+            ? `Create this assistant in Vapi with your Custom LLM credential${voice.signedEvents ? ' and the HMAC credential on the server URL' : ''}, then attach it to your number.`
+            : 'Set VAPI_SECRET on the backend to turn it on (docs/vapi-setup.md). The Phone Simulator’s Voice call works without it.'}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-2">
+        <CopyLine label="Custom LLM URL" value={voice.assistant.model.url} />
+        <CopyLine label="Server URL (call events)" value={voice.assistant.server.url} />
+        <details className="text-xs">
+          <summary className="cursor-pointer text-muted-foreground">Assistant JSON</summary>
+          <pre className="mt-2 max-h-64 overflow-auto rounded bg-muted p-3">{json}</pre>
+        </details>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            void navigator.clipboard.writeText(json);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          }}
+        >
+          {copied ? <Check /> : <Copy />} Copy assistant JSON
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
 
 function Integrations() {
   const info = useIntegrations();
@@ -89,6 +141,7 @@ function Integrations() {
           <CopyLine label="Message status callback" value={d.telephony.webhooks.messageStatus!} />
         </CardContent>
       </Card>
+      {d.voice && <VoiceAgentCard voice={d.voice} />}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
